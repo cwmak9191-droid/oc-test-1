@@ -14,13 +14,18 @@ interface SeriesData {
 export default function DashboardPage() {
   const { user, isLoaded } = useUser();
   const [series, setSeries] = useState<SeriesData[]>([]);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     if (isLoaded && user) {
+      setLoading(true);
       fetch('/api/generate')
         .then(res => res.json())
-        .then(data => setSeries(data.series || []))
-        .catch(console.error);
+        .then(data => {
+          setSeries(data.series || []);
+          setLoading(false);
+        })
+        .catch(() => setLoading(false));
     }
   }, [isLoaded, user]);
 
@@ -71,13 +76,17 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {series.length === 0 ? (
-            <div className="flex min-h-[200px] items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white">
-              <p className="text-gray-500">No series yet. Create your first one!</p>
-            </div>
-          ) : (
-            series.map((s) => (
+        {loading ? (
+          <div className="flex min-h-[200px] items-center justify-center">
+            <div className="text-lg text-gray-500">Loading series...</div>
+          </div>
+        ) : series.length === 0 ? (
+          <div className="flex min-h-[200px] items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white">
+            <p className="text-gray-500">No series yet. Create your first one!</p>
+          </div>
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {series.map((s) => (
               <Link
                 key={s.id}
                 href={`/dashboard/series/${s.id}`}
@@ -86,12 +95,12 @@ export default function DashboardPage() {
                 <h3 className="font-semibold">{s.title}</h3>
                 <p className="mt-2 text-sm text-gray-500">{s.description || 'No description'}</p>
                 <div className="mt-4 flex items-center justify-between">
-                  <span className="text-xs text-gray-400">{s.status}</span>
+                  <span className="text-xs text-gray-500">{s.status}</span>
                 </div>
               </Link>
-            ))
-          )}
-        </div>
+            ))}
+          </div>
+        )}
       </main>
     </div>
   );

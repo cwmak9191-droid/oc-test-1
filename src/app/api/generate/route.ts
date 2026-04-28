@@ -71,6 +71,7 @@ export async function POST(request: NextRequest) {
     }
   } catch (error) {
     console.error('AI generation error:', error);
-    return NextResponse.json({ error: 'Failed to generate content' }, { status: 500 });
+    const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+    return NextResponse.json({ error: 'Failed to generate content', details: errorMessage }, { status: 500 });
   }
 }

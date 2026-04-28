@@ -1,7 +1,39 @@
 import { ChatOpenAI } from '@langchain/openai';
+import { ChatGoogleGenerativeAI } from '@langchain/google-genai';
 import { StringOutputParser } from '@langchain/core/output_parsers';
 import { PromptTemplate } from '@langchain/core/prompts';
 import { z } from 'zod';
+import { BaseChatModel } from '@langchain/core/language_models/chat_models';
+
+const useGemini = !!process.env.GEMINI_API_KEY && !process.env.OPENAI_API_KEY && !process.env.DEEPSEEK_API_KEY;
+const useDeepSeek = !!process.env.DEEPSEEK_API_KEY;
+
+let scriptModel: BaseChatModel;
+const apiKey = useDeepSeek ? process.env.DEEPSEEK_API_KEY : process.env.OPENAI_API_KEY;
+const baseURL = useDeepSeek ? 'https://api.deepseek.com/v1' : undefined;
+
+if (useDeepSeek || useGemini) {
+  if (useGemini) {
+    scriptModel = new ChatGoogleGenerativeAI({
+      model: 'gemini-1.5-flash',
+      temperature: 0.7,
+      maxOutputTokens: 2048,
+    });
+  } else {
+    // DeepSeek uses custom API - set env vars for the SDK
+    process.env.OPENAI_API_KEY = process.env.DEEPSEEK_API_KEY;
+    process.env.OPENAI_BASE_URL = 'https://api.deepseek.com/v1';
+    scriptModel = new ChatOpenAI({
+      modelName: 'deepseek-chat',
+      temperature: 0.7,
+    });
+  }
+} else {
+  scriptModel = new ChatOpenAI({
+    modelName: 'gpt-4o-mini',
+    temperature: 0.7,
+  });
+}
 
 const scriptSectionSchema = z.object({
   title: z.string(),
@@ -34,11 +66,6 @@ const visualPrompt = PromptTemplate.fromTemplate(`Based on the following video s
 Script: {script}
 
 Output ONLY a JSON array of strings, no other text. Example: ["term1", "term2"]`);
-
-const scriptModel = new ChatOpenAI({
-  model: 'gpt-4o-mini',
-  temperature: 0.7,
-});
 
 export async function generateScript(topic: string, style: string = 'educational', duration: number = 300) {
   const fullPrompt = await scriptPrompt.format({ topic, style, duration: String(duration) });

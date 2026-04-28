@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { useUser } from '@clerk/nextjs';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 
 interface ScriptData {
   hook: string;
@@ -12,11 +13,13 @@ interface ScriptData {
 
 export default function NewSeriesPage() {
   const { user, isLoaded } = useUser();
+  const router = useRouter();
   const [topic, setTopic] = useState('');
+  const [seriesTitle, setSeriesTitle] = useState('');
   const [style, setStyle] = useState('educational');
   const [duration, setDuration] = useState(300);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [result, setResult] = useState<{ script: ScriptData; visuals: string[] } | null>(null);
+  const [result, setResult] = useState<{ script: ScriptData; visuals: string[]; episode?: any } | null>(null);
   const [error, setError] = useState('');
 
   if (!isLoaded) {
@@ -40,6 +43,10 @@ export default function NewSeriesPage() {
       setError('Please enter a topic');
       return;
     }
+    if (!seriesTitle.trim()) {
+      setError('Please enter a series title');
+      return;
+    }
 
     setIsGenerating(true);
     setError('');
@@ -48,16 +55,24 @@ export default function NewSeriesPage() {
       const response = await fetch('/api/generate', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, style, duration }),
+        body: JSON.stringify({ topic, seriesTitle, style, duration }),
       });
 
-      const data = await response.json();
+        const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error(data.error || 'Failed to generate');
-      }
+        if (!response.ok) {
+          const errorMsg = data.details ? `${data.error}: ${data.details}` : data.error;
+          throw new Error(errorMsg);
+        }
 
-      setResult({ script: data.script, visuals: data.visuals });
+        // 修复：检查返回结构
+        console.log('API response:', data); // 调试用
+        const episodeData = data.episode || data;
+        setResult({ 
+          script: episodeData.script || episodeData.script_content, 
+          visuals: episodeData.visuals || episodeData.visual_descriptions,
+          episode: episodeData 
+        });
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Something went wrong');
     } finally {
@@ -93,6 +108,17 @@ export default function NewSeriesPage() {
                   value={topic}
                   onChange={(e) => setTopic(e.target.value)}
                   placeholder="e.g., The history of artificial intelligence"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Series Title</label>
+                <input
+                  type="text"
+                  value={seriesTitle}
+                  onChange={(e) => setSeriesTitle(e.target.value)}
+                  placeholder="e.g., AI Explained"
                   className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
                 />
               </div>
@@ -185,6 +211,11 @@ export default function NewSeriesPage() {
                 Generate Another
               </button>
               <button
+                onClick={() => {
+                  if (result?.episode?.id) {
+                    router.push(`/dashboard/series/${result.episode.series_id}/episode/${result.episode.id}`);
+                  }
+                }}
                 className="flex-1 rounded-lg bg-black py-3 text-sm font-medium text-white hover:bg-gray-800"
               >
                 Save & Continue
