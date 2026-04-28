@@ -1,0 +1,98 @@
+'use client';
+
+import { useUser } from '@clerk/nextjs';
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+
+interface SeriesData {
+  id: number;
+  title: string;
+  description: string | null;
+  status: string;
+}
+
+export default function DashboardPage() {
+  const { user, isLoaded } = useUser();
+  const [series, setSeries] = useState<SeriesData[]>([]);
+
+  useEffect(() => {
+    if (isLoaded && user) {
+      fetch('/api/generate')
+        .then(res => res.json())
+        .then(data => setSeries(data.series || []))
+        .catch(console.error);
+    }
+  }, [isLoaded, user]);
+
+  if (!isLoaded) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="text-lg">Loading...</div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="text-lg">Redirecting to sign in...</div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <header className="bg-white shadow-sm">
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            <h1 className="text-2xl font-serif font-bold">AI Video Dashboard</h1>
+            <div className="flex items-center gap-4">
+              <span className="text-sm text-gray-600">{user.fullName || user.emailAddresses[0]?.emailAddress}</span>
+              {user.imageUrl && (
+                <img
+                  src={user.imageUrl}
+                  alt={user.fullName || 'User'}
+                  className="h-8 w-8 rounded-full"
+                />
+              )}
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+        <div className="mb-6 flex items-center justify-between">
+          <h2 className="text-xl font-semibold">Your Video Series</h2>
+          <Link
+            href="/dashboard/new"
+            className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white hover:bg-gray-800"
+          >
+            + New Series
+          </Link>
+        </div>
+
+        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {series.length === 0 ? (
+            <div className="flex min-h-[200px] items-center justify-center rounded-lg border-2 border-dashed border-gray-300 bg-white">
+              <p className="text-gray-500">No series yet. Create your first one!</p>
+            </div>
+          ) : (
+            series.map((s) => (
+              <Link
+                key={s.id}
+                href={`/dashboard/series/${s.id}`}
+                className="block rounded-lg border border-gray-200 bg-white p-6 shadow-sm hover:shadow-md"
+              >
+                <h3 className="font-semibold">{s.title}</h3>
+                <p className="mt-2 text-sm text-gray-500">{s.description || 'No description'}</p>
+                <div className="mt-4 flex items-center justify-between">
+                  <span className="text-xs text-gray-400">{s.status}</span>
+                </div>
+              </Link>
+            ))
+          )}
+        </div>
+      </main>
+    </div>
+  );
+}

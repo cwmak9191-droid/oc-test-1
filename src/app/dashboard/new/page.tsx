@@ -1,0 +1,198 @@
+'use client';
+
+import { useState } from 'react';
+import { useUser } from '@clerk/nextjs';
+import Link from 'next/link';
+
+interface ScriptData {
+  hook: string;
+  sections: { title: string; content: string; duration: number }[];
+  conclusion: string;
+}
+
+export default function NewSeriesPage() {
+  const { user, isLoaded } = useUser();
+  const [topic, setTopic] = useState('');
+  const [style, setStyle] = useState('educational');
+  const [duration, setDuration] = useState(300);
+  const [isGenerating, setIsGenerating] = useState(false);
+  const [result, setResult] = useState<{ script: ScriptData; visuals: string[] } | null>(null);
+  const [error, setError] = useState('');
+
+  if (!isLoaded) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="text-lg">Loading...</div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="flex min-h-screen items-center justify-center">
+        <div className="text-lg">Please sign in to continue</div>
+      </div>
+    );
+  }
+
+  const handleGenerate = async () => {
+    if (!topic.trim()) {
+      setError('Please enter a topic');
+      return;
+    }
+
+    setIsGenerating(true);
+    setError('');
+
+    try {
+      const response = await fetch('/api/generate', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ topic, style, duration }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Failed to generate');
+      }
+
+      setResult({ script: data.script, visuals: data.visuals });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong');
+    } finally {
+      setIsGenerating(false);
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50">
+      <header className="bg-white shadow-sm">
+        <div className="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-4">
+              <Link href="/dashboard" className="text-sm text-gray-600 hover:text-black">
+                ← Back
+              </Link>
+              <h1 className="text-2xl font-serif font-bold">New Video</h1>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
+        {!result ? (
+          <div className="rounded-lg bg-white p-6 shadow-sm">
+            <h2 className="mb-4 text-lg font-semibold">Enter your video topic</h2>
+            
+            <div className="space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700">Topic</label>
+                <input
+                  type="text"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  placeholder="e.g., The history of artificial intelligence"
+                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Style</label>
+                  <select
+                    value={style}
+                    onChange={(e) => setStyle(e.target.value)}
+                    className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
+                  >
+                    <option value="educational">Educational</option>
+                    <option value="entertaining">Entertaining</option>
+                    <option value="technical">Technical</option>
+                    <option value="casual">Casual</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-gray-700">Duration (seconds)</label>
+                  <input
+                    type="number"
+                    value={duration}
+                    onChange={(e) => setDuration(parseInt(e.target.value) || 300)}
+                    min={60}
+                    max={1800}
+                    className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
+                  />
+                </div>
+              </div>
+
+              {error && (
+                <div className="rounded-md bg-red-50 p-3 text-sm text-red-600">{error}</div>
+              )}
+
+              <button
+                onClick={handleGenerate}
+                disabled={isGenerating}
+                className="w-full rounded-lg bg-black py-3 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
+              >
+                {isGenerating ? 'Generating...' : 'Generate Video Script'}
+              </button>
+            </div>
+          </div>
+        ) : (
+          <div className="space-y-6">
+            <div className="rounded-lg bg-white p-6 shadow-sm">
+              <h2 className="mb-4 text-lg font-semibold">Generated Script</h2>
+              
+              <div className="space-y-4">
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500">Hook</h3>
+                  <p className="mt-1">{result.script.hook}</p>
+                </div>
+
+                {result.script.sections.map((section, i) => (
+                  <div key={i}>
+                    <h3 className="text-sm font-medium text-gray-500">{section.title}</h3>
+                    <p className="mt-1">{section.content}</p>
+                  </div>
+                ))}
+
+                <div>
+                  <h3 className="text-sm font-medium text-gray-500">Conclusion</h3>
+                  <p className="mt-1">{result.script.conclusion}</p>
+                </div>
+              </div>
+            </div>
+
+            <div className="rounded-lg bg-white p-6 shadow-sm">
+              <h2 className="mb-4 text-lg font-semibold">Visual Descriptions</h2>
+              <div className="flex flex-wrap gap-2">
+                {result.visuals.map((v, i) => (
+                  <span
+                    key={i}
+                    className="rounded-full bg-gray-100 px-3 py-1 text-sm"
+                  >
+                    {v}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex gap-4">
+              <button
+                onClick={() => setResult(null)}
+                className="flex-1 rounded-lg border border-gray-300 py-3 text-sm font-medium hover:bg-gray-50"
+              >
+                Generate Another
+              </button>
+              <button
+                className="flex-1 rounded-lg bg-black py-3 text-sm font-medium text-white hover:bg-gray-800"
+              >
+                Save & Continue
+              </button>
+            </div>
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
