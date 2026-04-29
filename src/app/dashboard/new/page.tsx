@@ -95,135 +95,135 @@ export default function NewSeriesPage() {
         </div>
       </header>
 
-      <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
-        {!result ? (
-          <div className="rounded-lg bg-white p-6 shadow-sm">
-            <h2 className="mb-4 text-lg font-semibold">Enter your video topic</h2>
-            
-            <div className="space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Topic</label>
-                <input
-                  type="text"
-                  value={topic}
-                  onChange={(e) => setTopic(e.target.value)}
-                  placeholder="e.g., The history of artificial intelligence"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
-                />
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-gray-700">Series Title</label>
-                <input
-                  type="text"
-                  value={seriesTitle}
-                  onChange={(e) => setSeriesTitle(e.target.value)}
-                  placeholder="e.g., AI Explained"
-                  className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Style</label>
-                  <select
-                    value={style}
-                    onChange={(e) => setStyle(e.target.value)}
-                    className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
-                  >
-                    <option value="educational">Educational</option>
-                    <option value="entertaining">Entertaining</option>
-                    <option value="technical">Technical</option>
-                    <option value="casual">Casual</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-gray-700">Duration (seconds)</label>
-                  <input
-                    type="number"
-                    value={duration}
-                    onChange={(e) => setDuration(parseInt(e.target.value) || 300)}
-                    min={60}
-                    max={1800}
-                    className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 shadow-sm focus:border-black focus:outline-none focus:ring-1 focus:ring-black"
-                  />
-                </div>
-              </div>
-
-              {error && (
-                <div className="rounded-md bg-red-50 p-3 text-sm text-red-600">{error}</div>
-              )}
-
-              <button
-                onClick={handleGenerate}
-                disabled={isGenerating}
-                className="w-full rounded-lg bg-black py-3 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50"
-              >
-                {isGenerating ? 'Generating...' : 'Generate Video Script'}
-              </button>
-            </div>
-          </div>
-        ) : (
-          <div className="space-y-6">
+        <main className="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
+          {!result ? (
             <div className="rounded-lg bg-white p-6 shadow-sm">
-              <h2 className="mb-4 text-lg font-semibold">Generated Script</h2>
+              <h2 className="mb-4 text-lg font-semibold text-gray-900">Enter your video topic</h2>
               
               <div className="space-y-4">
                 <div>
-                  <h3 className="text-sm font-medium text-gray-500">Hook</h3>
-                  <p className="mt-1">{result.script.hook}</p>
+                  <label className="block text-sm font-medium text-gray-700">Topic</label>
+                  <input
+                    type="text"
+                    value={topic}
+                    onChange={(e) => setTopic(e.target.value)}
+                    placeholder="e.g., The history of artificial intelligence"
+                    className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                  />
                 </div>
-
-                {result.script.sections.map((section, i) => (
-                  <div key={i}>
-                    <h3 className="text-sm font-medium text-gray-500">{section.title}</h3>
-                    <p className="mt-1">{section.content}</p>
-                  </div>
-                ))}
 
                 <div>
-                  <h3 className="text-sm font-medium text-gray-500">Conclusion</h3>
-                  <p className="mt-1">{result.script.conclusion}</p>
+                  <label className="block text-sm font-medium text-gray-700">Series Title</label>
+                  <input
+                    type="text"
+                    value={seriesTitle}
+                    onChange={(e) => setSeriesTitle(e.target.value)}
+                    placeholder="e.g., AI Explained"
+                    className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                  />
+                </div>
+
+                <div className="grid grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Style</label>
+                    <select
+                      value={style}
+                      onChange={(e) => setStyle(e.target.value)}
+                      className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                    >
+                      <option value="educational">Educational</option>
+                      <option value="entertaining">Entertaining</option>
+                      <option value="technical">Technical</option>
+                      <option value="casual">Casual</option>
+                    </select>
+                  </div>
+
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700">Duration (seconds)</label>
+                    <input
+                      type="number"
+                      value={duration}
+                      onChange={(e) => setDuration(parseInt(e.target.value) || 300)}
+                      min={60}
+                      max={1800}
+                      className="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-gray-900 shadow-sm focus:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                    />
+                  </div>
+                </div>
+
+                {error && (
+                  <div className="rounded-md bg-red-50 p-3 text-sm text-red-700 border border-red-200">{error}</div>
+                )}
+
+                <button
+                  onClick={handleGenerate}
+                  disabled={isGenerating}
+                  className="w-full rounded-lg bg-black py-3 text-sm font-medium text-white shadow-sm hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-colors"
+                >
+                  {isGenerating ? 'Generating...' : 'Generate Video Script'}
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="space-y-6">
+              <div className="rounded-lg bg-white p-6 shadow-sm">
+                <h2 className="mb-4 text-lg font-semibold text-gray-900">Generated Script</h2>
+                
+                <div className="space-y-4">
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-700">Hook</h3>
+                    <p className="mt-1 text-gray-900">{result.script.hook}</p>
+                  </div>
+
+                  {result.script.sections.map((section, i) => (
+                    <div key={i}>
+                      <h3 className="text-sm font-semibold text-gray-700">{section.title}</h3>
+                      <p className="mt-1 text-gray-900">{section.content}</p>
+                    </div>
+                  ))}
+
+                  <div>
+                    <h3 className="text-sm font-semibold text-gray-700">Conclusion</h3>
+                    <p className="mt-1 text-gray-900">{result.script.conclusion}</p>
+                  </div>
                 </div>
               </div>
-            </div>
 
-            <div className="rounded-lg bg-white p-6 shadow-sm">
-              <h2 className="mb-4 text-lg font-semibold">Visual Descriptions</h2>
-              <div className="flex flex-wrap gap-2">
-                {result.visuals.map((v, i) => (
-                  <span
-                    key={i}
-                    className="rounded-full bg-gray-100 px-3 py-1 text-sm"
-                  >
-                    {v}
-                  </span>
-                ))}
+              <div className="rounded-lg bg-white p-6 shadow-sm">
+                <h2 className="mb-4 text-lg font-semibold text-gray-900">Visual Descriptions</h2>
+                <div className="flex flex-wrap gap-2">
+                  {result.visuals.map((v, i) => (
+                    <span
+                      key={i}
+                      className="rounded-full bg-blue-100 px-3 py-1 text-sm font-medium text-blue-700"
+                    >
+                      {v}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex gap-4">
+                <button
+                  onClick={() => setResult(null)}
+                  className="flex-1 rounded-lg border border-gray-300 py-3 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-colors"
+                >
+                  Generate Another
+                </button>
+                <button
+                  onClick={() => {
+                    if (result?.episode?.id) {
+                      router.push(`/dashboard/series/${result.episode.series_id}/episode/${result.episode.id}`);
+                    }
+                  }}
+                  className="flex-1 rounded-lg bg-black py-3 text-sm font-medium text-white shadow-sm hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 transition-colors"
+                >
+                  Save & Continue
+                </button>
               </div>
             </div>
-
-            <div className="flex gap-4">
-              <button
-                onClick={() => setResult(null)}
-                className="flex-1 rounded-lg border border-gray-300 py-3 text-sm font-medium hover:bg-gray-50"
-              >
-                Generate Another
-              </button>
-              <button
-                onClick={() => {
-                  if (result?.episode?.id) {
-                    router.push(`/dashboard/series/${result.episode.series_id}/episode/${result.episode.id}`);
-                  }
-                }}
-                className="flex-1 rounded-lg bg-black py-3 text-sm font-medium text-white hover:bg-gray-800"
-              >
-                Save & Continue
-              </button>
-            </div>
-          </div>
-        )}
-      </main>
+          )}
+        </main>
     </div>
   );
 }
