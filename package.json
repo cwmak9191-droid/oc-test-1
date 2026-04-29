@@ -6,7 +6,13 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test:e2e": "export PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 && npx playwright test",
+    "test:e2e:headed": "export PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 && npx playwright test --headed",
+    "test:e2e:auth": "export PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 && npx playwright test tests/auth.setup.ts --headed",
+    "test:e2e:5steps": "export PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 && npx playwright test tests/full-flow-5-steps.spec.ts",
+    "test:e2e:chrome": "export PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 && npx playwright test --project=chrome",
+    "test:e2e:chrome:headed": "export PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 && npx playwright test --project=chrome --headed"
   },
   "dependencies": {
     "@clerk/nextjs": "^7.2.7",
@@ -22,6 +28,7 @@
     "zod": "^4.3.6"
   },
   "devDependencies": {
+    "@clerk/testing": "^2.0.22",
     "@playwright/test": "^1.59.1",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
