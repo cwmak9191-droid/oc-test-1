@@ -40,19 +40,24 @@ export async function POST(request: NextRequest) {
 
   try {
     let targetSeriesId = seriesId;
+    let seriesTitleToUse = seriesTitle;
 
-    if (!targetSeriesId && seriesTitle) {
-      const series = await createSeries(userId, seriesTitle);
+    // If no seriesId but seriesTitle provided, create new series
+    if (!targetSeriesId && seriesTitleToUse) {
+      const series = await createSeries(userId, seriesTitleToUse, `Series about ${topic}`);
       targetSeriesId = series.id;
+      seriesTitleToUse = series.title;
     }
 
     if (!targetSeriesId) {
       return NextResponse.json({ error: 'Series ID or Series Title is required' }, { status: 400 });
     }
 
-    const episodes = await getEpisodesBySeries(targetSeriesId);
-    const episodeNumber = episodes.length + 1;
+    // Get existing episodes count
+    const existingEpisodes = await getEpisodesBySeries(targetSeriesId);
+    const episodeNumber = existingEpisodes.length + 1;
 
+    // Create episode
     const episode = await createEpisode(targetSeriesId, episodeNumber, `Episode ${episodeNumber}`, topic, `AI generated episode about ${topic}`);
 
     try {
@@ -63,7 +68,9 @@ export async function POST(request: NextRequest) {
 
       return NextResponse.json({
         success: true,
-        episode: { ...episode, script, visuals },
+        episode: { ...episode, series_id: targetSeriesId },
+        script,
+        visuals,
       });
     } catch (aiError) {
       await updateEpisodeStatus(episode.id, targetSeriesId, 'failed', aiError instanceof Error ? aiError.message : 'AI generation failed');

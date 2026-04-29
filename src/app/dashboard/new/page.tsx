@@ -38,25 +38,25 @@ export default function NewSeriesPage() {
     );
   }
 
-  const handleGenerate = async () => {
-    if (!topic.trim()) {
-      setError('Please enter a topic');
-      return;
-    }
-    if (!seriesTitle.trim()) {
-      setError('Please enter a series title');
-      return;
-    }
+    const handleGenerate = async () => {
+      if (!topic.trim()) {
+        setError('Please enter a topic');
+        return;
+      }
+      if (!seriesTitle.trim()) {
+        setError('Please enter a series title');
+        return;
+      }
 
-    setIsGenerating(true);
-    setError('');
+      setIsGenerating(true);
+      setError('');
 
-    try {
-      const response = await fetch('/api/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ topic, seriesTitle, style, duration }),
-      });
+      try {
+        const response = await fetch('/api/generate', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ topic, seriesTitle, style, duration }),
+        });
 
         const data = await response.json();
 
@@ -71,14 +71,15 @@ export default function NewSeriesPage() {
         setResult({ 
           script: episodeData.script || episodeData.script_content, 
           visuals: episodeData.visuals || episodeData.visual_descriptions,
-          episode: episodeData 
+          episode: episodeData,
+          seriesId: data.episode?.series_id || data.series_id
         });
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Something went wrong');
-    } finally {
-      setIsGenerating(false);
-    }
-  };
+      } catch (err) {
+        setError(err instanceof Error ? err.message : 'Something went wrong');
+      } finally {
+        setIsGenerating(false);
+      }
+    };
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -210,16 +211,18 @@ export default function NewSeriesPage() {
                 >
                   Generate Another
                 </button>
-                <button
-                  onClick={() => {
-                    if (result?.episode?.id) {
-                      router.push(`/dashboard/series/${result.episode.series_id}/episode/${result.episode.id}`);
-                    }
-                  }}
-                  className="flex-1 rounded-lg bg-black py-3 text-sm font-medium text-white shadow-sm hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 transition-colors"
-                >
-                  Save & Continue
-                </button>
+                {result?.episode?.id && (
+                  <button
+                    onClick={() => {
+                      if (result?.seriesId) {
+                        router.push(`/dashboard/series/${result.seriesId}/episode/${result.episode.id}`);
+                      }
+                    }}
+                    className="flex-1 rounded-lg bg-black py-3 text-sm font-medium text-white shadow-sm hover:bg-gray-800 focus:outline-none focus:ring-2 focus:ring-black focus:ring-offset-2 transition-colors"
+                  >
+                    Save & Continue
+                  </button>
+                )}
               </div>
             </div>
           )}
