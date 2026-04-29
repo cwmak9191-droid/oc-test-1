@@ -1,4 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
+import * as fs from 'fs';
+
+// Ubuntu 26.04 LTS workaround
+if (process.platform === 'linux') {
+  try {
+    const osRelease = require('child_process').execSync('grep ^VERSION= /etc/os-release').toString();
+    if (osRelease.includes('26.04')) {
+      process.env.PLAYWRIGHT_HOST_PLATFORM_OVERRIDE = 'ubuntu24.04-x64';
+      console.log('⚠️  Ubuntu 26.04 detected - using PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 workaround');
+    }
+  } catch (e) {}
+}
 
 export default defineConfig({
   testDir: './tests',
@@ -8,20 +20,28 @@ export default defineConfig({
   workers: process.env.CI ? 1 : undefined,
   reporter: 'list',
   use: {
-    baseURL: 'http://localhost:3000',
+    baseURL: process.env.PLAYWRIGHT_TEST_BASE_URL || 'https://oc-test-1.vercel.app',
     trace: 'on-first-retry',
     screenshot: 'only-on-failure',
   },
   projects: [
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: 'setup',
+      testMatch: /auth\.setup\.ts/,
+    },
+    {
+      name: 'firefox',
+      use: {
+        ...devices['Desktop Firefox'],
+      },
+      dependencies: ['setup'],
+    },
+    {
+      name: 'chrome',
+      use: {
+        ...devices['Desktop Chrome'],
+      },
+      dependencies: ['setup'],
     },
   ],
-  webServer: {
-    command: 'npm run start',
-    url: 'http://localhost:3000',
-    reuseExistingServer: !process.env.CI,
-    timeout: 120 * 1000,
-  },
 });

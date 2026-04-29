@@ -19,7 +19,7 @@ export default function NewSeriesPage() {
   const [style, setStyle] = useState('educational');
   const [duration, setDuration] = useState(300);
   const [isGenerating, setIsGenerating] = useState(false);
-  const [result, setResult] = useState<{ script: ScriptData; visuals: string[]; episode?: any } | null>(null);
+  const [result, setResult] = useState<{ script: ScriptData; visuals: string[]; episode?: any; seriesId?: number } | null>(null);
   const [error, setError] = useState('');
 
   if (!isLoaded) {
